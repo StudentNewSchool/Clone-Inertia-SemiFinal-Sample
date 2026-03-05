@@ -5,9 +5,33 @@ use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+/*
+|--------------------------------------------------------------------------
+| Public Routes
+|--------------------------------------------------------------------------
+*/
+
+// Welcome Page (Homepage)
 Route::get('/', function () {
-    return Inertia::render('Welcome');
-});
+    return Inertia::render('Welcome', [
+        'canLogin' => Route::has('login'),
+        'canRegister' => Route::has('register'),
+        'laravelVersion' => app()->version(),
+        'phpVersion' => PHP_VERSION,
+    ]);
+})->name('home');
+
+// About Page (FIXED - this was missing)
+Route::get('/about', function () {
+    return Inertia::render('About');
+})->name('about-page');
+
+
+/*
+|--------------------------------------------------------------------------
+| Protected Routes (Auth Required)
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth'])->group(function () {
 
@@ -15,15 +39,14 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('Dashboard');
     })->name('dashboard');
 
-    // ✅ FIXED Announcement route (so Ziggy error disappears)
     Route::get('/announcement', function () {
         return Inertia::render('Announcement');
     })->name('announcement');
 
-    // ✅ Students CRUD
+    // Students CRUD
     Route::resource('students', StudentController::class);
 
-    // Profile
+    // Profile Routes
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

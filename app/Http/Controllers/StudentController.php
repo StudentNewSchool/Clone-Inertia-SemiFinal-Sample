@@ -8,9 +8,23 @@ use Inertia\Inertia;
 
 class StudentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $students = Student::latest()->get();
+        $perPage = $request->input('per_page', 10);
+        $search = $request->input('q', '');
+        
+        $query = Student::query();
+        
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('student_no', 'like', "%{$search}%")
+                  ->orWhere('first_name', 'like', "%{$search}%")
+                  ->orWhere('last_name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+        
+        $students = $query->latest()->paginate($perPage);
 
         return Inertia::render('Students/Index', [
             'students' => $students,
